@@ -210,6 +210,11 @@ export default function WorkCalendar({ value, onChange, onSummaryChange }) {
     setEdit(edit ? null : { type: "regular", hours: "" });
   };
 
+  const refreshView = () => {
+    const now = new Date();
+    setView({ y: now.getFullYear(), m: now.getMonth() });
+  };
+
   const hoursDiffer = (e, base) => e.hours !== undefined && e.hours !== base;
 
   const navBtn = `h-10 w-10 border-2 border-[var(--ink)] font-mono text-2xl leading-none hover:bg-[var(--ink)] hover:text-[var(--paper)] ${focusRing}`;
@@ -227,6 +232,15 @@ export default function WorkCalendar({ value, onChange, onSummaryChange }) {
           days.
         </p>
         <div className="flex flex-wrap items-end gap-4">
+          <button
+            type="button"
+            aria-label="Refresh work calendar to the current month"
+            title="Refresh work calendar to the current month"
+            onClick={refreshView}
+            className={navBtn}
+          >
+            ↻
+          </button>
           <label className="flex items-center gap-2 border border-[var(--rule)] px-3 py-2 text-sm">
             <input
               type="checkbox"
