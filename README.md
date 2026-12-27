@@ -2,17 +2,28 @@
 
 A salary calculator for estimating actual take-home pay from a user's salary details, deductions, holidays, and payment cutoff schedule.
 
-## Planned Functionality
+## Functionality
 
-The calculator will allow users to define:
+The calculator allows users to define:
 
 - Basic salary and pay frequency
 - Deductions such as taxes, benefits, insurance, and other adjustments
-- Holidays or unpaid days that affect the calculation
+- Regular holidays and special non-working holidays
+- Absences, overtime, and tardiness/undertime
+- Required working hours per month
 - Payment cutoff dates and schedules
 - Whether the calculation uses the previous cutoff, the current cutoff, or both
 
-The result should show the estimated actual salary for the selected cutoff, along with a clear breakdown of the values used in the calculation.
+The result shows an estimated actual salary and a breakdown of the values used in the calculation. Attendance adjustments use the hourly rate derived from the monthly basic salary and required monthly hours.
+
+### Employment Profiles
+
+The calculator supports selectable payroll profiles:
+
+- **Private sector (DOLE)** - applies configurable holiday, rest-day, and overtime multipliers.
+- **Government (CSC/DBM)** - avoids assuming a universal holiday premium because agency-specific rules and approved compensation policies may differ.
+
+Holiday and payroll results are estimates, not legal advice. Verify them against current DOLE, CSC, DBM, BIR, SSS, PhilHealth, Pag-IBIG, and employer policies before using them for payroll.
 
 ## Data Storage
 
