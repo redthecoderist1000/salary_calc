@@ -16,6 +16,8 @@ const ROWS = [
   ["tax", "Withholding tax"],
 ];
 
+const percent = (value) => `${Math.round(value * 100)}%`;
+
 export default function Home() {
   const [salary, setSalary] = useState("");
   const [days, setDays] = useState({});
@@ -36,6 +38,7 @@ export default function Home() {
   const [custom, setCustom] = useState([]);
   const [draft, setDraft] = useState({ name: "", amount: "" });
   const amount = Number(salary);
+  const selectedProfile = PAYROLL_PROFILES[profile] ?? PAYROLL_PROFILES.private;
 
   const addCustom = () => {
     const name = draft.name.trim();
@@ -212,10 +215,63 @@ export default function Home() {
                     </option>
                   ))}
                 </select>
-                <p className="mt-3 max-w-sm text-sm leading-6 text-[var(--ink)]/65">
-                  Government holiday and overtime treatment may depend on your
-                  agency&apos;s CSC/DBM policy.
-                </p>
+                <div
+                  aria-live="polite"
+                  className="mt-4 border-y border-[var(--rule)] py-3 font-mono text-xs"
+                >
+                  <p className="font-bold text-[var(--ink)]">
+                    Holiday treatment
+                  </p>
+                  <dl className="mt-2 grid gap-1 text-[var(--ink)]/70">
+                    <div className="flex justify-between gap-3">
+                      <dt>Regular holiday</dt>
+                      <dd>
+                        {percent(selectedProfile.regularHoliday)} total rate
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt>Special non-working</dt>
+                      <dd>
+                        {percent(selectedProfile.specialNonWorkingHoliday)}{" "}
+                        total rate
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt>Rest day</dt>
+                      <dd>{percent(selectedProfile.restDay)} total rate</dd>
+                    </div>
+                  </dl>
+                  <p className="mt-3 font-bold text-[var(--ink)]">
+                    Overtime treatment
+                  </p>
+                  <dl className="mt-2 grid gap-1 text-[var(--ink)]/70">
+                    <div className="flex justify-between gap-3">
+                      <dt>Regular day</dt>
+                      <dd>
+                        {percent(selectedProfile.regularOvertime)} hourly rate
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt>Holiday</dt>
+                      <dd>
+                        {percent(selectedProfile.holidayOvertime)} hourly rate
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt>Special / rest day</dt>
+                      <dd>
+                        {percent(selectedProfile.specialOvertime)} hourly rate
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+
+                {profile === "government" && (
+                  <p className="mt-3 max-w-sm text-sm leading-6 text-[var(--ink)]/65">
+                    Government holiday and overtime treatment may depend on your
+                    agency&apos;s CSC/DBM policy.
+                  </p>
+                )}
                 <p className="mt-5 border-l-4 border-[var(--cobalt)] pl-3 font-mono text-sm">
                   Required hours this month:{" "}
                   {calendarSummary.requiredMonthlyHours}h
