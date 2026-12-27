@@ -8,25 +8,25 @@ const TYPES = [
     id: "weekend",
     label: "Weekend",
     mark: "W",
-    cell: "bg-[#1d2b27]/10 text-[#1d2b27]/60",
+    cell: "bg-[var(--rule)]/35 text-[var(--ink)]/65",
   },
   {
     id: "holiday",
     label: "Regular holiday",
     mark: "H",
-    cell: "bg-[#0f6b4f] text-white",
+    cell: "bg-[var(--cobalt)] text-[var(--paper)]",
   },
   {
     id: "special",
     label: "Special non-working holiday",
     mark: "S",
-    cell: "text-[#0f6b4f] shadow-[inset_0_0_0_2px_#0f6b4f]",
+    cell: "text-[var(--cobalt)] shadow-[inset_0_0_0_3px_var(--cobalt)]",
   },
   {
     id: "dayoff",
     label: "Day off",
     mark: "×",
-    cell: "bg-[#1d2b27]/5 text-[#1d2b27]/40 line-through",
+    cell: "bg-[var(--ink)]/5 text-[var(--ink)]/40 line-through",
   },
 ];
 const BY_ID = Object.fromEntries(TYPES.map((t) => [t.id, t]));
@@ -63,9 +63,9 @@ const longDate = (key) =>
   });
 
 const field =
-  "border-b-2 border-[#1d2b27] bg-transparent px-1 text-center outline-none focus:border-[#0f6b4f]";
+  "border-2 border-[var(--ink)] bg-transparent px-2 py-1 text-center outline-none focus:border-[var(--cobalt)]";
 const focusRing =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f6b4f]";
+  "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--cobalt)]";
 
 // value: { "YYYY-MM-DD": { type?, hours?, absent?, ot?, ut? } }; hours is the required hours for that day.
 // ot and ut are hours and may both be set. Days default to present, and to weekend or regular when no type is set.
@@ -79,6 +79,8 @@ export default function WorkCalendar({ value, onChange, onSummaryChange }) {
   // Today's date must be read after mount; reading it during prerender is rejected by Next.js.
   useEffect(() => {
     const now = new Date();
+    // Hydration-safe initialization intentionally updates state after mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setView({ y: now.getFullYear(), m: now.getMonth() });
   }, []);
 
@@ -179,6 +181,7 @@ export default function WorkCalendar({ value, onChange, onSummaryChange }) {
       setPanel((p) => (p?.date === key ? null : p));
     } else if (prev.absent) {
       onChange({ ...value, [key]: { ...prev, absent: false, ot: 1, ut: 0 } });
+      setEdit(null);
       setPanel({ date: key, ot: "1", ut: "0" });
     } else {
       onChange({ ...value, [key]: { ...prev, absent: true } });
@@ -202,24 +205,29 @@ export default function WorkCalendar({ value, onChange, onSummaryChange }) {
       return { y: t.getFullYear(), m: t.getMonth() };
     });
 
+  const toggleEdit = () => {
+    setPanel(null);
+    setEdit(edit ? null : { type: "regular", hours: "" });
+  };
+
   const hoursDiffer = (e, base) => e.hours !== undefined && e.hours !== base;
 
-  const navBtn = `h-10 w-10 text-2xl leading-none hover:bg-[#1d2b27]/10 ${focusRing}`;
-  const outlineBtn = `border border-[#1d2b27]/30 px-3 py-1.5 text-base hover:border-[#1d2b27] ${focusRing}`;
+  const navBtn = `h-10 w-10 border-2 border-[var(--ink)] font-mono text-2xl leading-none hover:bg-[var(--ink)] hover:text-[var(--paper)] ${focusRing}`;
+  const outlineBtn = `border-2 border-[var(--ink)] px-3 py-1.5 text-base hover:bg-[var(--ink)] hover:text-[var(--paper)] ${focusRing}`;
 
   return (
-    <div className="flex flex-col items-center gap-6">
-      <fieldset className="flex flex-col items-center gap-3">
-        <legend className="mb-3 text-xl">
+    <div className="flex flex-col gap-6">
+      <fieldset className="flex flex-col gap-3">
+        <legend className="mb-2 text-xl font-bold">
           Every day starts as present. Click a day to mark it absent, click
           again to add overtime or undertime, and again to reset.
         </legend>
-        <p className="text-base text-[#1d2b27]/70">
+        <p className="max-w-2xl text-sm leading-6 text-[var(--ink)]/65">
           To set a day type or required hours, press Edit date, then click the
           days.
         </p>
-        <div className="flex flex-wrap items-end justify-center gap-4">
-          <label className="flex items-center gap-2 text-base">
+        <div className="flex flex-wrap items-end gap-4">
+          <label className="flex items-center gap-2 border border-[var(--rule)] px-3 py-2 text-sm">
             <input
               type="checkbox"
               checked={cww}
@@ -228,7 +236,7 @@ export default function WorkCalendar({ value, onChange, onSummaryChange }) {
             Compressed workweek (4 days × 10h)
           </label>
           {cww && (
-            <label className="flex flex-col gap-1 text-base">
+            <label className="flex flex-col gap-1 text-sm">
               CWW non-working day
               <select
                 value={cwwOff}
@@ -246,9 +254,7 @@ export default function WorkCalendar({ value, onChange, onSummaryChange }) {
           <button
             type="button"
             aria-pressed={!!edit}
-            onClick={() =>
-              setEdit(edit ? null : { type: "regular", hours: "" })
-            }
+            onClick={toggleEdit}
             className={`border border-[#1d2b27]/30 px-3 py-1.5 text-base aria-pressed:border-[#1d2b27] aria-pressed:bg-[#1d2b27] aria-pressed:text-[#e4e9e3] ${focusRing}`}
           >
             Edit date
@@ -256,8 +262,8 @@ export default function WorkCalendar({ value, onChange, onSummaryChange }) {
         </div>
       </fieldset>
 
-      <div className="relative w-full max-w-sm">
-        <div className="flex items-center justify-between">
+      <div className="relative w-full max-w-2xl">
+        <div className="flex items-center justify-between border-y-2 border-[var(--ink)] py-3">
           <button
             type="button"
             aria-label="Previous month"
@@ -266,7 +272,7 @@ export default function WorkCalendar({ value, onChange, onSummaryChange }) {
           >
             ‹
           </button>
-          <p aria-live="polite" className="text-xl">
+          <p aria-live="polite" className="font-mono text-lg font-bold">
             {new Date(y, m, 1).toLocaleDateString("en-PH", {
               month: "long",
               year: "numeric",
@@ -282,12 +288,12 @@ export default function WorkCalendar({ value, onChange, onSummaryChange }) {
           </button>
         </div>
 
-        <div className="mt-3 grid grid-cols-7 gap-1">
+        <div className="mt-4 grid grid-cols-7 gap-1.5">
           {WEEKDAYS.map(([short, full], i) => (
             <abbr
               key={i}
               title={full}
-              className="py-1 text-sm text-[#1d2b27]/60 no-underline"
+              className="py-1 text-center font-mono text-xs font-bold text-[var(--ink)]/60 no-underline"
             >
               {short}
             </abbr>
@@ -301,7 +307,7 @@ export default function WorkCalendar({ value, onChange, onSummaryChange }) {
               type="button"
               onClick={() => (edit ? applyEdit(key) : cycle(key))}
               aria-label={`${longDate(key)}, ${BY_ID[type].label}, ${attendanceText(entry)}${hoursDiffer(entry, baseHours) ? `, ${entry.hours} required hours` : ""}`}
-              className={`relative aspect-square text-lg tabular-nums select-none hover:outline hover:outline-1 hover:outline-[#1d2b27]/40 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0f6b4f] ${entry.absent ? "bg-[#a3321f] text-white" : BY_ID[type].cell}`}
+              className={`relative aspect-square min-h-10 border border-[var(--ink)]/15 text-lg font-mono tabular-nums select-none hover:outline hover:outline-2 hover:outline-[var(--orange)] focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-[var(--cobalt)] ${entry.absent ? "bg-[var(--orange)] text-[var(--ink)]" : BY_ID[type].cell}`}
             >
               {d}
               <span
@@ -326,7 +332,7 @@ export default function WorkCalendar({ value, onChange, onSummaryChange }) {
           ))}
         </div>
 
-        <p className="mt-4 flex flex-wrap justify-center gap-x-6 text-base text-[#1d2b27]/70">
+        <p className="mt-4 flex flex-wrap gap-x-6 border-b border-[var(--rule)] pb-4 font-mono text-sm text-[var(--ink)]/70">
           <span>
             Absent <span className="tabular-nums">{absent}</span>
           </span>
@@ -338,22 +344,48 @@ export default function WorkCalendar({ value, onChange, onSummaryChange }) {
           </span>
         </p>
 
+        <div
+          className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-[var(--ink)]/70"
+          aria-label="Calendar legend"
+        >
+          {TYPES.map((type) => (
+            <span key={type.id} className="flex items-center gap-1.5">
+              <span
+                className={`inline-flex size-4 items-center justify-center border border-[var(--ink)]/30 text-[10px] ${type.cell}`}
+                aria-hidden="true"
+              >
+                {type.mark || "·"}
+              </span>
+              {type.label}
+            </span>
+          ))}
+          <span className="flex items-center gap-1.5">
+            <span
+              className="inline-flex size-4 items-center justify-center bg-[var(--orange)] text-[10px]"
+              aria-hidden="true"
+            >
+              A
+            </span>
+            Absent
+          </span>
+        </div>
+
         {edit && (
           <div
             role="group"
             aria-label="Edit date"
-            className="mt-6 flex flex-col items-start gap-4 text-left lg:absolute lg:top-0 lg:right-full lg:mt-0 lg:mr-8 lg:w-56"
+            className="mt-6 flex flex-col items-start gap-4 border-2 border-[var(--cobalt)] bg-[var(--paper)] p-4 text-left lg:absolute lg:top-20 lg:left-full lg:mt-0 lg:ml-8 lg:w-56"
             onKeyDown={(e) => {
               // Enter would otherwise submit the surrounding salary form.
               if (e.key === "Enter") e.preventDefault();
             }}
           >
-            <label className="flex flex-col gap-1 text-base">
+            <label className="flex w-full min-w-0 flex-col gap-1 text-base">
               Date type
               <select
                 value={edit.type}
                 onChange={(e) => setEdit({ ...edit, type: e.target.value })}
-                className={field}
+                className={`${field} w-full min-w-0 max-w-full`}
               >
                 {TYPES.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -378,7 +410,7 @@ export default function WorkCalendar({ value, onChange, onSummaryChange }) {
                 />
               </label>
             )}
-            <p className="text-sm text-[#1d2b27]/70">
+            <p className="text-sm text-[var(--ink)]/70">
               Now click the days to apply.
             </p>
             <button
@@ -395,7 +427,7 @@ export default function WorkCalendar({ value, onChange, onSummaryChange }) {
           <div
             role="group"
             aria-label="Overtime and undertime"
-            className="mt-6 flex flex-col items-start gap-4 text-left lg:absolute lg:top-0 lg:left-full lg:mt-0 lg:ml-8 lg:w-56"
+            className="mt-6 flex flex-col items-start gap-4 border-2 border-[var(--orange)] bg-[var(--paper)] p-4 text-left lg:absolute lg:top-20 lg:left-full lg:mt-0 lg:ml-8 lg:w-56"
             onKeyDown={(e) => {
               // Enter would otherwise submit the surrounding salary form.
               if (e.key === "Enter") {
@@ -406,7 +438,7 @@ export default function WorkCalendar({ value, onChange, onSummaryChange }) {
           >
             <div className="flex flex-col gap-1 text-base">
               Date
-              <span className="border-b-2 border-[#1d2b27]/30 px-1">
+              <span className="border-b-2 border-[var(--rule)] px-1">
                 {longDate(panel.date)}
               </span>
             </div>
@@ -441,7 +473,7 @@ export default function WorkCalendar({ value, onChange, onSummaryChange }) {
               type="button"
               onClick={saveAdjustment}
               disabled={!canSave}
-              className={`bg-[#1d2b27] px-4 py-1.5 text-base text-[#e4e9e3] hover:bg-[#0f6b4f] disabled:opacity-30 ${focusRing}`}
+              className={`bg-[var(--orange)] px-4 py-1.5 text-base font-bold text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--paper)] disabled:opacity-30 ${focusRing}`}
             >
               Save
             </button>
@@ -457,9 +489,12 @@ export default function WorkCalendar({ value, onChange, onSummaryChange }) {
       </div>
 
       {adjustments.length > 0 && (
-        <ul className="w-full max-w-sm divide-y divide-[#1d2b27]/20 border-y border-[#1d2b27]/20 text-base">
+        <ul className="w-full max-w-2xl divide-y divide-[var(--rule)] border-y-2 border-[var(--ink)] text-sm">
           {adjustments.map(([key, { ot, ut }]) => (
-            <li key={key} className="flex items-center justify-between py-2">
+            <li
+              key={key}
+              className="flex flex-wrap items-center justify-between gap-3 py-3"
+            >
               <span>{longDate(key)}</span>
               <span className="tabular-nums">
                 {[ot > 0 && `Overtime ${ot}h`, ut > 0 && `Undertime ${ut}h`]
